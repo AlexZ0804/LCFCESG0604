@@ -2,174 +2,79 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>LCFC 微节能大作战 - 智慧答题系统</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ESG 节能减碳知识答题</title>
+    <!-- 引入 TailwindCSS 样式 -->
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        body {
-            background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
-            color: #f8fafc;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-            -webkit-tap-highlight-color: transparent;
-            overflow: hidden;
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; 
+            background-color: #0f172a; 
+            color: white; 
         }
-
-        .glass-bg {
-            background: rgba(30, 41, 59, 0.6);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-        }
-
-        .brand-text {
-            color: #10b981;
-        }
-
-        .brand-bg {
-            background-image: linear-gradient(135deg, #059669 0%, #10b981 100%);
-        }
-
-        .brand-bg:active {
-            transform: scale(0.98);
-        }
-
-        .progress-bar-fill {
-            background: linear-gradient(90deg, #059669, #34d399, #059669);
-            background-size: 200% 100%;
-            animation: flowLight 2s linear infinite;
-            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        @keyframes flowLight {
-            0% { background-position: 100% 0; }
-            100% { background-position: -100% 0; }
-        }
-
-        .option-item {
-            transition: all 0.25s ease;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            background: rgba(15, 23, 42, 0.4);
-        }
-
-        .option-item.selected {
-            background-color: rgba(16, 185, 129, 0.15);
-            border-color: #10b981;
-            box-shadow: inset 0 0 15px rgba(16, 185, 129, 0.1);
-        }
-
-        ::-webkit-scrollbar {
-            display: none;
-        }
+        .brand-bg { background-color: #3b82f6; }
+        .option-item { border: 2px solid #1e293b; background-color: #1e293b; transition: all 0.2s ease; }
+        .option-item.selected { border-color: #3b82f6; background-color: rgba(59, 130, 246, 0.1); }
     </style>
+    <!-- 引入 Supabase JS 库 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
-<body class="flex flex-col items-center justify-center min-h-screen p-4 sm:p-6 relative">
-
-    <div class="absolute top-[-15%] left-[-10%] w-96 h-96 bg-emerald-600/20 rounded-full mix-blend-screen filter blur-[100px] animate-pulse"></div>
-    <div class="absolute bottom-[-10%] right-[-10%] w-80 h-80 bg-teal-600/20 rounded-full mix-blend-screen filter blur-[80px]"></div>
-
-    <div id="app-container" class="glass-bg w-full max-w-md rounded-3xl relative z-10 flex flex-col h-[85vh] max-h-[750px]">
-
-        <div id="page-login" class="flex-1 flex flex-col justify-center p-8 space-y-8">
-            <div class="text-center space-y-3">
-                <div class="mx-auto w-16 h-16 rounded-2xl bg-slate-800/80 border border-slate-700 flex items-center justify-center mb-4 shadow-lg">
-                    <svg class="w-8 h-8 brand-text" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
-                    </svg>
-                </div>
-                <h1 class="text-3xl font-bold tracking-widest text-white">
-                    ESG <span class="brand-text text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-400">零碳先锋</span>
-                </h1>
-                <p class="text-slate-400 text-sm tracking-wide">AI赋能 · 识别工厂隐形浪费</p>
-            </div>
-
-            <div class="text-center bg-slate-800/40 py-4 rounded-xl border border-slate-700/50 backdrop-blur-sm">
-                <p class="text-slate-400 text-xs tracking-widest mb-1">当前真实完成挑战人数</p>
-                <div class="flex items-center justify-center text-3xl font-mono font-black text-white">
-                    <span id="participant-count" class="mx-2 text-emerald-400 drop-shadow-[0_0_8px_rgba(16,185,129,0.5)]">...</span> 人
-                </div>
-            </div>
-
-            <div class="pt-4">
-                <button onclick="app.startQuiz()" class="w-full brand-bg text-white font-bold py-4 rounded-xl shadow-[0_8px_20px_rgba(16,185,129,0.3)] transition-all text-lg tracking-wider active:scale-95">
-                    一键开启挑战
-                </button>
+<body>
+    <!-- 首页 / 登录页 -->
+    <div id="page-login" class="min-h-screen flex flex-col items-center justify-center p-4">
+        <h1 class="text-3xl sm:text-4xl font-bold mb-6 text-center">ESG 节能减碳知识答题</h1>
+        <div class="bg-slate-800 px-8 py-6 rounded-2xl shadow-xl text-center mb-8 border border-slate-700">
+            <p class="text-slate-300 mb-2">当前参与挑战总人数</p>
+            <div class="text-4xl font-black text-blue-500 font-mono tracking-wider">
+                <span id="participant-count">0</span> <span class="text-xl text-slate-400 font-normal">人</span>
             </div>
         </div>
+        <button onclick="app.startQuiz()" class="brand-bg hover:bg-blue-600 text-white font-bold py-4 px-12 rounded-full transition-all text-lg shadow-lg shadow-blue-500/30">开始挑战</button>
+    </div>
 
-        <div id="page-quiz" class="hidden flex-1 flex flex-col p-6 sm:p-8">
-            <div class="flex justify-between items-end mb-6">
-                <div class="w-2/3">
-                    <div class="text-slate-400 text-xs mb-2 font-mono tracking-wider" id="progress-text">PROCESS 1 / 5</div>
-                    <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden">
-                        <div id="progress-bar" class="h-full progress-bar-fill" style="width: 0%;"></div>
-                    </div>
-                </div>
-                <div class="text-right w-1/3 text-2xl font-mono font-black text-white drop-shadow-[0_0_8px_rgba(255,255,255,0.3)]" id="timer-display">02:00</div>
-            </div>
-
-            <div class="flex-1 overflow-y-auto pr-2 mt-2">
-                <div id="question-type" class="inline-block px-3 py-1 bg-emerald-500/20 text-emerald-400 text-xs font-bold rounded-md mb-3 border border-emerald-500/30">单选题</div>
-                <h2 id="question-title" class="text-xl font-medium leading-relaxed mb-8 text-slate-100">题目加载中...</h2>
-                <div id="options-list" class="space-y-3 pb-6"></div>
-            </div>
-
-            <div class="pt-5 mt-auto bg-gradient-to-t from-slate-900/80 to-transparent">
-                <button onclick="app.submitAnswer()" class="w-full bg-white/10 hover:bg-white/15 text-white font-bold py-4 rounded-xl backdrop-blur-sm border border-white/10 transition-all text-lg tracking-wider active:scale-95">
-                    确认提交
-                </button>
-            </div>
+    <!-- 答题页 -->
+    <div id="page-quiz" class="min-h-screen hidden flex-col max-w-2xl mx-auto p-4 relative">
+        <div class="flex justify-between items-center mb-6 pt-4">
+            <div class="text-sm font-semibold text-slate-400" id="progress-text">PROCESS 1 / 5</div>
+            <div class="text-xl font-mono font-bold" id="timer-display">02:00</div>
+        </div>
+        
+        <div class="w-full bg-slate-800 h-2 rounded-full mb-8 overflow-hidden">
+            <div id="progress-bar" class="brand-bg h-full transition-all duration-300" style="width: 0%;"></div>
         </div>
 
-        <div id="page-result" class="hidden flex-1 flex flex-col justify-center p-8 text-center space-y-4 relative">
-            <div id="result-icon" class="text-6xl mb-2 drop-shadow-2xl">🏆</div>
-
-            <div>
-                <h2 id="result-status" class="text-3xl font-bold mb-1">核算中...</h2>
-                <p class="text-slate-400 text-xs">综合评分体系</p>
-            </div>
-
-            <div id="result-score" class="text-7xl font-black font-mono brand-text drop-shadow-[0_0_15px_rgba(16,185,129,0.4)]">0</div>
-
-            <div id="success-certificate" class="hidden w-full max-w-sm mx-auto">
-                <div class="bg-emerald-900/30 border border-emerald-500/40 rounded-2xl p-4 mt-2 backdrop-blur-md">
-                    <p class="text-emerald-400 font-bold mb-3 flex items-center justify-center gap-2 text-base">
-                        <span>✅</span> 获得限定帆布袋凭证
-                    </p>
-
-                    <div class="bg-white/90 w-32 h-32 mx-auto mb-3 rounded-xl flex items-center justify-center shadow-[inset_0_2px_10px_rgba(0,0,0,0.1)] border-4 border-emerald-500/30 relative overflow-hidden">
-                        <div class="absolute inset-0 opacity-10 flex flex-wrap items-center justify-center pointer-events-none">
-                            <span class="text-[8px] text-emerald-900 font-bold m-1">LCFC</span>
-                            <span class="text-[8px] text-emerald-900 font-bold m-1">ESG</span>
-                        </div>
-                        <div class="text-center z-10">
-                            <span class="block text-slate-800 text-2xl font-black tracking-widest uppercase">LCFC</span>
-                            <span class="block text-emerald-600 text-xs font-bold mt-1 bg-emerald-100 px-2 py-0.5 rounded">绿色通关码</span>
-                        </div>
-                    </div>
-
-                    <p class="text-xs text-slate-400">请截图此页，向现场工作人员出示核销</p>
-                </div>
-            </div>
-
-            <button onclick="location.reload()" class="w-full bg-slate-700 hover:bg-slate-600 text-white font-bold py-4 rounded-xl transition-all mt-auto text-base">
-                返回首页
-            </button>
+        <div id="question-type" class="inline-block px-3 py-1 bg-blue-500/20 text-blue-400 text-xs font-bold rounded-md mb-4 border border-blue-500/30 w-max">单选题</div>
+        <h2 id="question-title" class="text-xl sm:text-2xl font-bold mb-8 leading-relaxed">题目加载中...</h2>
+        
+        <div id="options-list" class="flex flex-col gap-4 mb-12"></div>
+        
+        <div class="mt-auto pb-8 text-center">
+            <button onclick="app.submitAnswer()" class="brand-bg hover:bg-blue-600 w-full sm:w-auto text-white font-bold py-4 px-12 rounded-xl transition-all shadow-lg shadow-blue-500/30 text-lg">确认 / 下一题</button>
         </div>
     </div>
 
+    <!-- 结果页 -->
+    <div id="page-result" class="min-h-screen hidden flex-col items-center justify-center p-4 text-center">
+        <h2 class="text-3xl font-bold mb-2">答题结束</h2>
+        <p id="result-status" class="text-xl mb-6 font-semibold text-blue-400">正在计算得分...</p>
+        
+        <div class="text-6xl font-bold mb-8 text-white">
+            <span id="result-score">0</span><span class="text-2xl text-slate-400">分</span>
+        </div>
+        
+        <div id="success-certificate" class="hidden bg-slate-800 p-6 rounded-2xl border border-slate-700 mb-12 max-w-md w-full">
+            <h3 class="text-amber-400 font-bold text-lg mb-2 flex items-center justify-center gap-2">🏆 挑战成功！</h3>
+            <p class="text-slate-400 text-sm">感谢您为践行 ESG 节能减碳做出的贡献</p>
+        </div>
+        
+        <button onclick="location.reload()" class="bg-slate-700 hover:bg-slate-600 text-white font-bold py-4 px-12 rounded-full transition-all">返回首页刷新</button>
+    </div>
+
+    <!-- 核心逻辑脚本 -->
     <script>
         const APP_CONFIG = {
-            timeLimit: 120,
-            passScore: 80,
-
-            // 这一项就是你的全局计数器名字
-            // 想清零测试数据时，把 v1 改成 v2、v3 就行
-            apiNamespace: "lcfc-esg-quiz-2024-v1",
-
-            // 正确的 CounterAPI 基础地址
-            apiBase: "https://api.counterapi.dev/v1",
-
+            timeLimit: 120, // 答题限时120秒
+            passScore: 80,  // 及格分数
             questions: [
                 {
                     type: "single",
@@ -204,6 +109,11 @@
             ]
         };
 
+        // 初始化 Supabase
+        const SUPABASE_URL = 'https://hrosvsuhgsoplamhzjph.supabase.co'; 
+        const SUPABASE_KEY = 'sb_publishable_NWMo9FUudMp5D6lR01LogA_-Iqb1xJM';
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
         const app = {
             currentIndex: 0,
             score: 0,
@@ -229,8 +139,7 @@
 
             init: function () {
                 this.loadParticipantCount();
-
-                // 登录页每 8 秒自动刷新一次人数，更接近实时
+                // 登录页自动轮询刷新总人数（每 8 秒刷新一次）
                 this.countRefreshTimer = setInterval(() => {
                     if (!this.el.pageLogin.classList.contains("hidden")) {
                         this.loadParticipantCount();
@@ -238,26 +147,25 @@
                 }, 8000);
             },
 
-            loadParticipantCount: function () {
-                fetch(`${APP_CONFIG.apiBase}/${APP_CONFIG.apiNamespace}/participants/`, {
-                    method: "GET",
-                    cache: "no-store"
-                })
-                .then(response => response.json())
-                .then(data => {
-                    this.el.participantCount.innerText = data.count || 0;
-                })
-                .catch(error => {
-                    console.error("获取人数失败:", error);
-                    this.el.participantCount.innerText = 0;
-                });
+            // 从 Supabase 获取总参与人数
+            loadParticipantCount: async function () {
+                try {
+                    const { count, error } = await supabase
+                        .from('participants')
+                        .select('*', { count: 'exact', head: true });
+
+                    if (error) throw error;
+                    // 加入数字跳动效果
+                    this.el.participantCount.innerText = count || 0;
+                } catch (error) {
+                    console.error("获取总人数失败:", error);
+                }
             },
 
             startQuiz: function () {
                 this.el.pageLogin.classList.add("hidden");
                 this.el.pageQuiz.classList.remove("hidden");
                 this.el.pageQuiz.classList.add("flex");
-
                 this.startTimer();
                 this.renderQuestion();
             },
@@ -291,7 +199,6 @@
 
                 this.el.progressText.innerText = `PROCESS ${this.currentIndex + 1} / ${this.totalQuestions}`;
                 this.el.progressBar.style.width = `${(this.currentIndex / this.totalQuestions) * 100}%`;
-
                 this.el.qTitle.innerText = q.title;
 
                 if (q.type === "single") {
@@ -321,11 +228,7 @@
 
                 if (q.type === "single") {
                     this.selectedOptions = [index];
-
-                    document.querySelectorAll(".option-item").forEach(el => {
-                        el.classList.remove("selected");
-                    });
-
+                    document.querySelectorAll(".option-item").forEach(el => el.classList.remove("selected"));
                     document.querySelectorAll("[id^='opt-icon-']").forEach(el => {
                         el.classList.remove("brand-bg", "text-white");
                         el.classList.add("text-slate-400");
@@ -339,26 +242,17 @@
                     }
                 }
 
-                if (q.type === "multi") {
-                    const item = document.getElementById(`opt-${index}`);
-                    const icon = document.getElementById(`opt-icon-${index}`);
+                const item = document.getElementById(`opt-${index}`);
+                const icon = document.getElementById(`opt-icon-${index}`);
 
-                    if (this.selectedOptions.includes(index)) {
-                        item.classList.add("selected");
-                        icon.classList.add("brand-bg", "text-white");
-                        icon.classList.remove("text-slate-400");
-                    } else {
-                        item.classList.remove("selected");
-                        icon.classList.remove("brand-bg", "text-white");
-                        icon.classList.add("text-slate-400");
-                    }
-                } else {
-                    const item = document.getElementById(`opt-${index}`);
-                    const icon = document.getElementById(`opt-icon-${index}`);
-
+                if (this.selectedOptions.includes(index)) {
                     item.classList.add("selected");
                     icon.classList.add("brand-bg", "text-white");
                     icon.classList.remove("text-slate-400");
+                } else {
+                    item.classList.remove("selected");
+                    icon.classList.remove("brand-bg", "text-white");
+                    icon.classList.add("text-slate-400");
                 }
             },
 
@@ -376,7 +270,6 @@
                     if (userAns === correctAns) {
                         this.score += (100 / this.totalQuestions);
                     }
-
                     this.currentIndex++;
                 }
 
@@ -388,9 +281,10 @@
                 }
             },
 
-            endQuiz: function () {
+            // 答题结束，向 Supabase 插入记录，人数 +1
+            endQuiz: async function () {
                 clearInterval(this.timer);
-
+                
                 this.el.pageQuiz.classList.remove("flex");
                 this.el.pageQuiz.classList.add("hidden");
                 this.el.pageResult.classList.remove("hidden");
@@ -399,54 +293,33 @@
                 const finalScore = Math.round(this.score);
                 document.getElementById("result-score").innerText = finalScore;
 
-                const statusEl = document.getElementById("result-status");
-                const iconEl = document.getElementById("result-icon");
-                const scoreEl = document.getElementById("result-score");
-                const certificateEl = document.getElementById("success-certificate");
-
-                const isPassed = finalScore >= APP_CONFIG.passScore;
-
-                if (isPassed) {
-                    statusEl.innerText = "挑战成功！";
-                    statusEl.className = "text-3xl font-bold mb-2 text-emerald-400 drop-shadow-md";
-                    iconEl.innerText = "🏆";
-                    scoreEl.classList.remove("text-slate-500");
-                    scoreEl.classList.add("brand-text");
-                    certificateEl.classList.remove("hidden");
+                if (finalScore >= APP_CONFIG.passScore) {
+                    document.getElementById("result-status").innerText = "挑战成功";
+                    document.getElementById("success-certificate").classList.remove("hidden");
                 } else {
-                    statusEl.innerText = "挑战失败";
-                    statusEl.className = "text-3xl font-bold mb-2 text-red-400 drop-shadow-md";
-                    iconEl.innerText = "🔋";
-                    scoreEl.classList.remove("brand-text");
-                    scoreEl.classList.add("text-slate-500");
+                    document.getElementById("result-status").innerText = "挑战失败，还需继续努力！";
                 }
 
-                // 完成挑战后，人数 +1，只提交一次
+                // 防止重复提交总数
                 if (!this.hasSubmittedCount) {
                     this.hasSubmittedCount = true;
-
-                    fetch(`${APP_CONFIG.apiBase}/${APP_CONFIG.apiNamespace}/participants/up/`, {
-                        method: "GET",
-                        cache: "no-store"
-                    })
-                    .then(response => response.json())
-                    .then(data => {
-                        console.log("全局人数已更新:", data.count);
-
-                        if (data && typeof data.count !== "undefined") {
-                            this.el.participantCount.innerText = data.count;
-                        }
-                    })
-                    .catch(err => {
-                        console.error("人数统计更新失败", err);
-                    });
+                    try {
+                        const { error } = await supabase
+                            .from('participants')
+                            .insert([ { score: finalScore } ]);
+                        
+                        if (error) throw error;
+                        console.log("成绩已上传至 Supabase，总参与人数 +1");
+                    } catch (error) {
+                        console.error("提交成绩失败:", error);
+                    }
                 }
             }
         };
 
-        window.onload = function () {
+        window.addEventListener('DOMContentLoaded', () => {
             app.init();
-        };
+        });
     </script>
 </body>
 </html>
