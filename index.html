@@ -312,15 +312,20 @@
             }
         };
 
-        // 初始化 Supabase，包裹在 try-catch 中防止崩溃
+                // 初始化 Supabase，包裹在 try-catch 中防止崩溃
         window.addEventListener('DOMContentLoaded', () => {
             const SUPABASE_URL = 'https://hrosvsuhgsoplamhzjph.supabase.co'; 
-            // 已经替换为你刚刚提供的正确 JWT Key
             const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imhyb3N2c3VoZ3NvcGxhbWh6anBoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA0NzM0ODQsImV4cCI6MjA5NjA0OTQ4NH0.iwvMwOHs6jLAAsxtQ-xYFSaK0ZSf3mtCFUKRPHCc-UU';
             
             try {
                 if (window.supabase) {
-                    window.supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+                    // 【关键修复】在这里加上 { auth: { persistSession: false } }
+                    // 告诉 Supabase 禁用本地存储，完美绕过浏览器的拦截！
+                    window.supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+                        auth: {
+                            persistSession: false
+                        }
+                    });
                 }
             } catch (err) {
                 console.error("⚠️ Supabase 密钥格式错误或连接失败！答题功能依然可用，但人数不会增加。具体错误:", err);
