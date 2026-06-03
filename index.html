@@ -202,17 +202,16 @@
 
             // 初始化：从云端 API 获取真实总人数
             init: function() {
-                fetch(`https://counterapi.dev/api/${APP_CONFIG.apiNamespace}/participants`)
-                    .then(response => response.json())
-                    .then(data => {
-                        this.el.participantCount.innerText = data.count || 0;
-                    })
-                    .catch(error => {
-                        console.error('获取人数失败:', error);
-                        // 如果断网，降级显示一个基础数字
-                        this.el.participantCount.innerText = 128; 
-                    });
-            },
+    fetch(`https://api.counterapi.dev/v1/${APP_CONFIG.apiNamespace}/participants/`)
+        .then(response => response.json())
+        .then(data => {
+            this.el.participantCount.innerText = data.count || 0;
+        })
+        .catch(error => {
+            console.error('获取人数失败:', error);
+            this.el.participantCount.innerText = 0; 
+        });
+},
 
             startQuiz: function() {
                 this.el.pageLogin.classList.add('hidden');
@@ -361,12 +360,12 @@
 
                 // 核心逻辑：完成挑战后，调用云端 API 使总人数 +1
                 if (!this.hasSubmittedCount) {
-                    this.hasSubmittedCount = true;
-                    fetch(`https://counterapi.dev/api/${APP_CONFIG.apiNamespace}/participants/up`)
-                        .then(response => response.json())
-                        .then(data => console.log('全局人数已更新:', data.count))
-                        .catch(err => console.error('人数统计更新失败', err));
-                }
+    this.hasSubmittedCount = true;
+    fetch(`https://api.counterapi.dev/v1/${APP_CONFIG.apiNamespace}/participants/up/`)
+        .then(response => response.json())
+        .then(data => console.log('全局人数已更新:', data.count))
+        .catch(err => console.error('人数统计更新失败', err));
+}
             }
         };
 
