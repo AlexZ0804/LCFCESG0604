@@ -29,7 +29,7 @@
                 <span id="participant-count">0</span> <span class="text-xl text-slate-400 font-normal">人</span>
             </div>
         </div>
-        <button onclick="app.startQuiz()" class="brand-bg hover:bg-blue-600 text-white font-bold py-4 px-12 rounded-full transition-all text-lg shadow-lg shadow-blue-500/30">开始挑战</button>
+        <button onclick="window.app.startQuiz()" class="brand-bg hover:bg-blue-600 text-white font-bold py-4 px-12 rounded-full transition-all text-lg shadow-lg shadow-blue-500/30">开始挑战</button>
     </div>
 
     <!-- 答题页 -->
@@ -49,7 +49,7 @@
         <div id="options-list" class="flex flex-col gap-4 mb-12"></div>
         
         <div class="mt-auto pb-8 text-center">
-            <button onclick="app.submitAnswer()" class="brand-bg hover:bg-blue-600 w-full sm:w-auto text-white font-bold py-4 px-12 rounded-xl transition-all shadow-lg shadow-blue-500/30 text-lg">确认 / 下一题</button>
+            <button onclick="window.app.submitAnswer()" class="brand-bg hover:bg-blue-600 w-full sm:w-auto text-white font-bold py-4 px-12 rounded-xl transition-all shadow-lg shadow-blue-500/30 text-lg">确认 / 下一题</button>
         </div>
     </div>
 
@@ -109,12 +109,8 @@
             ]
         };
 
-        // 初始化 Supabase
-        const SUPABASE_URL = 'https://hrosvsuhgsoplamhzjph.supabase.co'; 
-        const SUPABASE_KEY = 'sb_publishable_NWMo9FUudMp5D6lR01LogA_-Iqb1xJM';
-        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-        const app = {
+        // 将 app 绑定到 window 全局变量上，防止出现找不到函数的情况
+        window.app = {
             currentIndex: 0,
             score: 0,
             timeLeft: APP_CONFIG.timeLimit,
@@ -139,7 +135,7 @@
 
             init: function () {
                 this.loadParticipantCount();
-                // 登录页自动轮询刷新总人数（每 8 秒刷新一次）
+                // 登录页自动轮询刷新总人数
                 this.countRefreshTimer = setInterval(() => {
                     if (!this.el.pageLogin.classList.contains("hidden")) {
                         this.loadParticipantCount();
@@ -147,18 +143,18 @@
                 }, 8000);
             },
 
-            // 从 Supabase 获取总参与人数
             loadParticipantCount: async function () {
+                // 如果数据库没连上，跳过获取
+                if (!window.supabaseClient) return; 
                 try {
-                    const { count, error } = await supabase
+                    const { count, error } = await window.supabaseClient
                         .from('participants')
                         .select('*', { count: 'exact', head: true });
 
                     if (error) throw error;
-                    // 加入数字跳动效果
                     this.el.participantCount.innerText = count || 0;
                 } catch (error) {
-                    console.error("获取总人数失败:", error);
+                    console.error("获取总人数失败，请检查数据库配置:", error.message);
                 }
             },
 
@@ -213,7 +209,7 @@
                 q.options.forEach((opt, index) => {
                     const prefix = String.fromCharCode(65 + index);
                     html += `
-                        <div onclick="app.toggleOption(${index})" id="opt-${index}" class="option-item p-4 rounded-xl cursor-pointer flex items-center gap-4">
+                        <div onclick="window.app.toggleOption(${index})" id="opt-${index}" class="option-item p-4 rounded-xl cursor-pointer flex items-center gap-4">
                             <div id="opt-icon-${index}" class="w-8 h-8 rounded-lg bg-slate-800 text-slate-400 flex items-center justify-center font-bold text-sm shadow-inner transition-colors">${prefix}</div>
                             <span class="flex-1 text-slate-200">${opt}</span>
                         </div>
@@ -281,7 +277,6 @@
                 }
             },
 
-            // 答题结束，向 Supabase 插入记录，人数 +1
             endQuiz: async function () {
                 clearInterval(this.timer);
                 
@@ -300,25 +295,39 @@
                     document.getElementById("result-status").innerText = "挑战失败，还需继续努力！";
                 }
 
-                // 防止重复提交总数
-                if (!this.hasSubmittedCount) {
+                // 上传数据库
+                if (!this.hasSubmittedCount && window.supabaseClient) {
                     this.hasSubmittedCount = true;
                     try {
-                        const { error } = await supabase
+                        const { error } = await window.supabaseClient
                             .from('participants')
                             .insert([ { score: finalScore } ]);
                         
                         if (error) throw error;
                         console.log("成绩已上传至 Supabase，总参与人数 +1");
                     } catch (error) {
-                        console.error("提交成绩失败:", error);
+                        console.error("提交成绩失败，请检查数据库配置:", error.message);
                     }
                 }
             }
         };
 
+        // 初始化 Supabase，包裹在 try-catch 中防止崩溃
         window.addEventListener('DOMContentLoaded', () => {
-            app.init();
+            const SUPABASE_URL = 'https://hrosvsuhgsoplamhzjph.supabase.co'; 
+            // 已经替换为你刚刚提供的正确 JWT Key
+            const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imhyb3N2c3VoZ3NvcGxhbWh6anBoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA0NzM0ODQsImV4cCI6MjA5NjA0OTQ4NH0.iwvMwOHs6jLAAsxtQ-xYFSaK0ZSf3mtCFUKRPHCc-UU';
+            
+            try {
+                if (window.supabase) {
+                    window.supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+                }
+            } catch (err) {
+                console.error("⚠️ Supabase 密钥格式错误或连接失败！答题功能依然可用，但人数不会增加。具体错误:", err);
+            }
+
+            // 启动程序
+            window.app.init();
         });
     </script>
 </body>
